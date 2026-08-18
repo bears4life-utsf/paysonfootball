@@ -69,6 +69,42 @@ export const knownVenues: Venue[] = [
     latitude: 40.3592141,
     longitude: -111.7252788,
   },
+  {
+    name: "Kearns High School",
+    address: "5525 S Cougar Lane",
+    city: "Kearns",
+    state: "UT",
+    zip: "84118",
+    latitude: 40.65,
+    longitude: -112.00417,
+  },
+  {
+    name: "Timpview High School",
+    address: "3570 Timpview Drive",
+    city: "Provo",
+    state: "UT",
+    zip: "84604",
+    latitude: 40.28083,
+    longitude: -111.6475,
+  },
+  {
+    name: "Spanish Fork High School",
+    address: "99 N 300 W",
+    city: "Spanish Fork",
+    state: "UT",
+    zip: "84660",
+    latitude: 40.11096,
+    longitude: -111.66117,
+  },
+  {
+    name: "Orem High School",
+    address: "175 S 400 E",
+    city: "Orem",
+    state: "UT",
+    zip: "84097",
+    latitude: 40.29222,
+    longitude: -111.68417,
+  },
 ];
 
 export function findVenueByName(name: string): Venue | undefined {
