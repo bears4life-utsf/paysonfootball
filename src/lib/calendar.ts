@@ -1,4 +1,4 @@
-import type { Game, Team } from "@/data/schedules";
+import type { Game } from "@/data/schedules";
 
 export type CountdownParts = {
   days: number;
@@ -76,14 +76,6 @@ function eventTimes(game: Game): { kickoff: Date; end: Date } {
   return { kickoff, end };
 }
 
-function isExportableGame(game: Game): boolean {
-  return game.status !== "canceled";
-}
-
-function exportableGames(games: Game[]): Game[] {
-  return games.filter(isExportableGame);
-}
-
 function buildVEventLines(game: Game, now = new Date()): string[] {
   const { kickoff, end } = eventTimes(game);
 
@@ -100,17 +92,14 @@ function buildVEventLines(game: Game, now = new Date()): string[] {
   ];
 }
 
-function wrapCalendar(eventLines: string[], calendarName?: string): string {
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Payson Lions Football//EN"];
-  if (calendarName) {
-    lines.push(`X-WR-CALNAME:${calendarName}`);
-  }
-  lines.push(...eventLines, "END:VCALENDAR");
-  return lines.join("\r\n");
-}
-
-function seasonLabelFor(teams: Team[]): string {
-  return teams.find((team) => team.seasonLabel)?.seasonLabel ?? "schedule";
+function wrapCalendar(eventLines: string[]): string {
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Payson Lions Football//EN",
+    ...eventLines,
+    "END:VCALENDAR",
+  ].join("\r\n");
 }
 
 export function buildGoogleCalendarUrl(game: Game): string {
@@ -132,27 +121,6 @@ export function buildOutlookCalendarUrl(game: Game): string {
 
 export function buildAppleCalendarIcs(game: Game): string {
   return wrapCalendar(buildVEventLines(game));
-}
-
-export function buildTeamIcs(team: Team): string {
-  const events = exportableGames(team.games).flatMap((game) => buildVEventLines(game));
-  return wrapCalendar(events, `Payson Lions ${team.name} ${team.seasonLabel}`);
-}
-
-export function buildAllTeamsIcs(allTeams: Team[]): string {
-  const events = allTeams
-    .flatMap((team) => exportableGames(team.games))
-    .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
-    .flatMap((game) => buildVEventLines(game));
-  return wrapCalendar(events, `Payson Lions Football ${seasonLabelFor(allTeams)}`);
-}
-
-export function teamIcsFilename(team: Team): string {
-  return `payson-lions-${team.id}-${team.seasonLabel}.ics`;
-}
-
-export function allTeamsIcsFilename(allTeams: Team[]): string {
-  return `payson-lions-${seasonLabelFor(allTeams)}.ics`;
 }
 
 export function downloadIcs(ics: string, filename: string): void {

@@ -1,3 +1,4 @@
+import { AddToCalendarButton } from "@/components/add-to-calendar";
 import { HomeAwayBadge, RegionBadge } from "@/components/game-badges";
 import { GameWeather } from "@/components/game-weather";
 import type { Game } from "@/data/schedules";
@@ -9,7 +10,7 @@ type ScheduleTableProps = {
 
 export function ScheduleTable({ games }: ScheduleTableProps) {
   return (
-    <div className="hidden overflow-hidden rounded-lg border border-[#C8CDD0] md:block">
+    <div className="hidden overflow-x-auto rounded-lg border border-[#C8CDD0] md:block">
       <table className="w-full border-collapse">
         <thead className="bg-black text-left text-xs uppercase tracking-wider text-white">
           <tr>
@@ -60,18 +61,23 @@ export function ScheduleTable({ games }: ScheduleTableProps) {
                   ) : null}
                 </td>
                 <td className="px-4 py-4">
-                  {game.homeAway === "away" && mapLink ? (
-                    <a
-                      href={mapLink}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="focus-ring inline-flex min-h-10 items-center rounded-md border border-black px-3 py-2 text-xs font-bold uppercase tracking-wide text-black transition hover:bg-black hover:text-white"
-                    >
-                      Get Directions
-                    </a>
-                  ) : (
-                    <span className="text-sm text-[#6b716e]">Home Game</span>
-                  )}
+                  <div className="flex flex-col items-start gap-2">
+                    {game.homeAway === "away" && mapLink ? (
+                      <a
+                        href={mapLink}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="focus-ring inline-flex min-h-10 items-center rounded-md border border-black px-3 py-2 text-xs font-bold uppercase tracking-wide text-black transition hover:bg-black hover:text-white"
+                      >
+                        Get Directions
+                      </a>
+                    ) : (
+                      <span className="text-sm text-[#6b716e]">Home Game</span>
+                    )}
+                    {game.status !== "canceled" ? (
+                      <AddToCalendarButton game={game} variant="compact" />
+                    ) : null}
+                  </div>
                 </td>
               </tr>
             );

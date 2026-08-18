@@ -3,7 +3,6 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 
-import { AddScheduleToCalendar } from "@/components/add-schedule-to-calendar";
 import { AwayVenueList } from "@/components/away-venue-list";
 import { EmptyScheduleState } from "@/components/empty-schedule-state";
 import { NextGamePanel } from "@/components/next-game-panel";
@@ -99,8 +98,6 @@ export function ScheduleSection() {
             onSelect={selectTeam}
           />
         </div>
-
-        <AddScheduleToCalendar selectedTeam={selectedTeam} teams={teams} />
       </div>
 
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
