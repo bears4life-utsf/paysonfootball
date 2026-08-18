@@ -8,6 +8,7 @@ import {
   buildAppleCalendarIcs,
   buildGoogleCalendarUrl,
   buildOutlookCalendarUrl,
+  downloadIcs,
 } from "@/lib/calendar";
 
 type AddToCalendarButtonProps = {
@@ -40,16 +41,7 @@ export function AddToCalendarButton({ game }: AddToCalendarButtonProps) {
   }, [open]);
 
   const downloadApple = () => {
-    const ics = buildAppleCalendarIcs(game);
-    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `payson-lions-${game.id}.ics`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    downloadIcs(buildAppleCalendarIcs(game), `payson-lions-${game.id}.ics`);
     setOpen(false);
   };
 

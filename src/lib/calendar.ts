@@ -1,4 +1,4 @@
-import type { Game } from "@/data/schedules";
+import type { Game, Team } from "@/data/schedules";
 
 export type CountdownParts = {
   days: number;
@@ -53,62 +53,116 @@ export function getCountdownParts(game: Game, now = new Date()): CountdownParts 
   return { days, hours, minutes, seconds, totalMs, isLiveOrPast: false };
 }
 
-export function buildGoogleCalendarUrl(game: Game): string {
+function stampIcsDate(d: Date): string {
+  return d
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z");
+}
+
+function eventTitle(game: Game): string {
+  return `Payson Lions Football ${game.homeAway === "home" ? "vs" : "at"} ${game.opponent}`;
+}
+
+function eventLocation(game: Game): string {
+  return [game.venueName, game.address, game.city, game.state, game.zip]
+    .filter(Boolean)
+    .join(", ");
+}
+
+function eventTimes(game: Game): { kickoff: Date; end: Date } {
   const kickoff = parseKickoff(game) ?? new Date(`${game.date}T19:00:00`);
   const end = new Date(kickoff.getTime() + 3 * 60 * 60 * 1000);
-  const fmt = (d: Date) =>
-    d
-      .toISOString()
-      .replace(/[-:]/g, "")
-      .replace(/\.\d{3}Z$/, "Z");
+  return { kickoff, end };
+}
 
-  const title = encodeURIComponent(`Payson Lions Football ${game.homeAway === "home" ? "vs" : "at"} ${game.opponent}`);
+function isExportableGame(game: Game): boolean {
+  return game.status !== "canceled";
+}
+
+function exportableGames(games: Game[]): Game[] {
+  return games.filter(isExportableGame);
+}
+
+function buildVEventLines(game: Game, now = new Date()): string[] {
+  const { kickoff, end } = eventTimes(game);
+
+  return [
+    "BEGIN:VEVENT",
+    `UID:${game.id}@paysonfootball.com`,
+    `DTSTAMP:${stampIcsDate(now)}`,
+    `DTSTART:${stampIcsDate(kickoff)}`,
+    `DTEND:${stampIcsDate(end)}`,
+    `SUMMARY:${eventTitle(game)}`,
+    `LOCATION:${eventLocation(game)}`,
+    "DESCRIPTION:Payson Lions Football game",
+    "END:VEVENT",
+  ];
+}
+
+function wrapCalendar(eventLines: string[], calendarName?: string): string {
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Payson Lions Football//EN"];
+  if (calendarName) {
+    lines.push(`X-WR-CALNAME:${calendarName}`);
+  }
+  lines.push(...eventLines, "END:VCALENDAR");
+  return lines.join("\r\n");
+}
+
+function seasonLabelFor(teams: Team[]): string {
+  return teams.find((team) => team.seasonLabel)?.seasonLabel ?? "schedule";
+}
+
+export function buildGoogleCalendarUrl(game: Game): string {
+  const { kickoff, end } = eventTimes(game);
+  const title = encodeURIComponent(eventTitle(game));
   const details = encodeURIComponent("Payson Lions Football game");
-  const location = encodeURIComponent(
-    [game.venueName, game.address, game.city, game.state, game.zip].filter(Boolean).join(", "),
-  );
+  const location = encodeURIComponent(eventLocation(game));
 
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${fmt(kickoff)}/${fmt(end)}&details=${details}&location=${location}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${stampIcsDate(kickoff)}/${stampIcsDate(end)}&details=${details}&location=${location}`;
 }
 
 export function buildOutlookCalendarUrl(game: Game): string {
-  const kickoff = parseKickoff(game) ?? new Date(`${game.date}T19:00:00`);
-  const end = new Date(kickoff.getTime() + 3 * 60 * 60 * 1000);
-  const title = encodeURIComponent(`Payson Lions Football ${game.homeAway === "home" ? "vs" : "at"} ${game.opponent}`);
-  const location = encodeURIComponent(
-    [game.venueName, game.address, game.city, game.state, game.zip].filter(Boolean).join(", "),
-  );
+  const { kickoff, end } = eventTimes(game);
+  const title = encodeURIComponent(eventTitle(game));
+  const location = encodeURIComponent(eventLocation(game));
 
   return `https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=${title}&startdt=${kickoff.toISOString()}&enddt=${end.toISOString()}&location=${location}&body=${encodeURIComponent("Payson Lions Football game")}`;
 }
 
 export function buildAppleCalendarIcs(game: Game): string {
-  const kickoff = parseKickoff(game) ?? new Date(`${game.date}T19:00:00`);
-  const end = new Date(kickoff.getTime() + 3 * 60 * 60 * 1000);
-  const stamp = (d: Date) =>
-    d
-      .toISOString()
-      .replace(/[-:]/g, "")
-      .replace(/\.\d{3}Z$/, "Z");
+  return wrapCalendar(buildVEventLines(game));
+}
 
-  const title = `Payson Lions Football ${game.homeAway === "home" ? "vs" : "at"} ${game.opponent}`;
-  const location = [game.venueName, game.address, game.city, game.state, game.zip]
-    .filter(Boolean)
-    .join(", ");
+export function buildTeamIcs(team: Team): string {
+  const events = exportableGames(team.games).flatMap((game) => buildVEventLines(game));
+  return wrapCalendar(events, `Payson Lions ${team.name} ${team.seasonLabel}`);
+}
 
-  return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Payson Lions Football//EN",
-    "BEGIN:VEVENT",
-    `UID:${game.id}@paysonfootball.com`,
-    `DTSTAMP:${stamp(new Date())}`,
-    `DTSTART:${stamp(kickoff)}`,
-    `DTEND:${stamp(end)}`,
-    `SUMMARY:${title}`,
-    `LOCATION:${location}`,
-    "DESCRIPTION:Payson Lions Football game",
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ].join("\r\n");
+export function buildAllTeamsIcs(allTeams: Team[]): string {
+  const events = allTeams
+    .flatMap((team) => exportableGames(team.games))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+    .flatMap((game) => buildVEventLines(game));
+  return wrapCalendar(events, `Payson Lions Football ${seasonLabelFor(allTeams)}`);
+}
+
+export function teamIcsFilename(team: Team): string {
+  return `payson-lions-${team.id}-${team.seasonLabel}.ics`;
+}
+
+export function allTeamsIcsFilename(allTeams: Team[]): string {
+  return `payson-lions-${seasonLabelFor(allTeams)}.ics`;
+}
+
+export function downloadIcs(ics: string, filename: string): void {
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
