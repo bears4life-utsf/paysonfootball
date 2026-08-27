@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { DonationBanner } from "@/components/donation-banner";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
 import { ScheduleSection } from "@/components/schedule-section";
@@ -22,6 +23,7 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <Hero />
+        <DonationBanner />
         <Suspense fallback={<ScheduleFallback />}>
           <ScheduleSection />
         </Suspense>
