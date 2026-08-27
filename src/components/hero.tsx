@@ -10,10 +10,9 @@ import { TEAM_PHOTO } from "@/lib/team-photo";
 
 export function Hero() {
   const [open, setOpen] = useState(false);
-  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const returnFocusRef = useRef<HTMLButtonElement>(null);
 
-  function openLightbox(event: React.MouseEvent<HTMLButtonElement>) {
-    returnFocusRef.current = event.currentTarget;
+  function openLightbox() {
     setOpen(true);
   }
 
@@ -48,30 +47,39 @@ export function Hero() {
           Schedules and game-day information for the Payson Lions.
         </p>
 
-        <div className="motion-safe:hero-rise mt-4 overflow-hidden rounded border border-white/10 bg-black/15 sm:mt-5">
-          <div className="relative mx-auto aspect-[2/1] w-full max-h-[min(52vw,220px)] sm:max-h-[min(48vw,300px)] lg:max-h-[360px]">
+        <button
+          ref={returnFocusRef}
+          type="button"
+          onClick={openLightbox}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label="Open full-size 2026 Payson Lions team photo"
+          className="focus-ring group motion-safe:hero-rise mt-4 block w-full overflow-hidden rounded border border-white/10 bg-black/15 text-left transition hover:border-white/20 sm:mt-5"
+        >
+          <span className="relative mx-auto block aspect-[2/1] w-full max-h-[min(52vw,220px)] sm:max-h-[min(48vw,300px)] lg:max-h-[360px]">
             <Image
               src={TEAM_PHOTO.src}
-              alt={TEAM_PHOTO.alt}
+              alt=""
               width={TEAM_PHOTO.width}
               height={TEAM_PHOTO.height}
               sizes="(max-width: 1152px) 100vw, 1152px"
               quality={85}
               priority
-              className="h-full w-full object-contain"
+              className="h-full w-full object-contain transition duration-300 group-hover:brightness-[0.92]"
             />
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={openLightbox}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          className="focus-ring motion-safe:hero-rise mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded border border-white/35 bg-black/25 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition hover:border-white/55 hover:bg-black/40 sm:mt-3.5"
-        >
-          <Expand size={15} aria-hidden />
-          View Full Team Photo
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-black/0 transition duration-300 group-hover:bg-black/15 group-focus-visible:bg-black/10"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-black/60 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-[1px] transition group-hover:bg-black/75 sm:bottom-2.5 sm:right-2.5 sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
+            >
+              <Expand size={12} className="sm:h-[14px] sm:w-[14px]" />
+              <span className="sm:hidden">Tap to enlarge</span>
+              <span className="hidden sm:inline">View Full Photo</span>
+            </span>
+          </span>
         </button>
       </div>
 
