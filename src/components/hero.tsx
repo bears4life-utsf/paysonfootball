@@ -54,9 +54,9 @@ export function Hero() {
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-label="Open full-size 2026 Payson Lions team photo"
-          className="focus-ring group motion-safe:hero-rise mt-4 block w-full overflow-hidden rounded border border-white/10 bg-black/15 text-left transition hover:border-white/20 sm:mt-5"
+          className="focus-ring group motion-safe:hero-rise mt-4 block w-full border-0 bg-transparent p-0 text-left sm:mt-5"
         >
-          <span className="relative mx-auto block aspect-[2/1] w-full max-h-[min(52vw,220px)] sm:max-h-[min(48vw,300px)] lg:max-h-[360px]">
+          <span className="relative inline-block w-full max-w-full overflow-hidden rounded-sm shadow-[0_6px_28px_rgba(0,0,0,0.28)] sm:w-auto">
             <Image
               src={TEAM_PHOTO.src}
               alt=""
@@ -65,11 +65,11 @@ export function Hero() {
               sizes="(max-width: 1152px) 100vw, 1152px"
               quality={85}
               priority
-              className="h-full w-full object-contain transition duration-300 group-hover:brightness-[0.92]"
+              className="block h-auto w-full max-h-[min(52vw,220px)] transition duration-300 group-hover:brightness-[0.92] sm:w-auto sm:max-w-full sm:max-h-[min(59vw,370px)] lg:max-h-[440px]"
             />
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-0 bg-black/0 transition duration-300 group-hover:bg-black/15 group-focus-visible:bg-black/10"
+              className="pointer-events-none absolute inset-0 rounded-sm bg-black/0 transition duration-300 group-hover:bg-black/15 group-focus-visible:bg-black/10"
             />
             <span
               aria-hidden
