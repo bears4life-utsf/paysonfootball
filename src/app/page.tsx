@@ -5,7 +5,6 @@ import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
 import { ScheduleSection } from "@/components/schedule-section";
 import { SiteFooter } from "@/components/site-footer";
-import { TeamPhotoSection } from "@/components/team-photo-section";
 
 function ScheduleFallback() {
   return (
@@ -25,7 +24,6 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <DonationBanner />
-        <TeamPhotoSection />
         <Suspense fallback={<ScheduleFallback />}>
           <ScheduleSection />
         </Suspense>
