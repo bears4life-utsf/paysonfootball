@@ -41,7 +41,6 @@ export function ImageLightbox({
 
   useEffect(() => {
     if (!open) return;
-    setScale(1);
 
     const previousOverflow = document.body.style.overflow;
     const focusReturn = returnFocusRef.current;

@@ -65,6 +65,7 @@ export function TeamPhotoSection() {
       </button>
 
       <ImageLightbox
+        key={open ? "team-photo-open" : "team-photo-closed"}
         open={open}
         onClose={() => setOpen(false)}
         src={TEAM_PHOTO.src}
