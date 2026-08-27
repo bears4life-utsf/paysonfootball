@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
 
 import { Header } from "@/components/header";
 import { SiteFooter } from "@/components/site-footer";
-import { TeamsDirectory } from "@/components/teams-directory";
-import { teamProfiles } from "@/data/team-profiles";
+import { TeamsPageContent } from "@/components/teams-page-content";
 
 export const metadata: Metadata = {
   title: "Teams",
   description:
-    "Meet the Payson Lions Varsity football team, coaching staff, and roster in Payson, Utah.",
+    "Meet the Payson Lions Varsity and JV football teams, coaching staff, and rosters in Payson, Utah.",
 };
-
-const varsityTeam = teamProfiles.find((team) => team.id === "varsity");
 
 export default function TeamsPage() {
   return (
@@ -45,13 +43,15 @@ export default function TeamsPage() {
               className="hero-rise mt-3 max-w-xl text-base text-[#F3F4F4]/90 sm:text-lg"
               style={{ animationDelay: "80ms" }}
             >
-              Varsity coaching staff and 2026–27 roster.
+              Varsity and JV coaching staff and rosters.
             </p>
           </div>
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-          {varsityTeam ? <TeamsDirectory team={varsityTeam} /> : null}
+          <Suspense fallback={<p className="text-[#4f5854]">Loading teams…</p>}>
+            <TeamsPageContent />
+          </Suspense>
         </section>
       </main>
       <SiteFooter />
