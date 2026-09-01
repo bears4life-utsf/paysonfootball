@@ -28,7 +28,7 @@ export function getNextUpcomingGame(games: Game[], now = new Date()): Game | nul
   const upcoming = games
     .filter((game) => {
       const gameDate = asDateOnly(game.date);
-      return gameDate >= today && game.status !== "canceled";
+      return gameDate >= today && game.status !== "canceled" && game.status !== "final";
     })
     .sort((a, b) => asDateOnly(a.date).getTime() - asDateOnly(b.date).getTime());
   return upcoming[0] ?? null;

@@ -1,5 +1,6 @@
 import { AddToCalendarButton } from "@/components/add-to-calendar";
 import { HomeAwayBadge, RegionBadge } from "@/components/game-badges";
+import { GameScore } from "@/components/game-score";
 import { GameWeather } from "@/components/game-weather";
 import type { Game } from "@/data/schedules";
 import { buildMapLink, formatMatchup } from "@/lib/schedule-utils";
@@ -33,6 +34,7 @@ export function ScheduleCardList({ games }: ScheduleCardListProps) {
             <p className="mt-3 font-[family-name:var(--font-display)] text-2xl uppercase tracking-tight text-[#090A0A]">
               {formatMatchup(game)}
             </p>
+            <GameScore game={game} className="mt-1" />
             <p className="mt-1 text-sm font-medium text-[#313a36]">{game.venueName}</p>
             {game.homeAway === "away" && game.address ? (
               <p className="mt-1 text-sm text-[#4f5854]">
@@ -51,7 +53,7 @@ export function ScheduleCardList({ games }: ScheduleCardListProps) {
                   Get Directions
                 </a>
               ) : null}
-              {game.status !== "canceled" ? (
+              {game.status === "scheduled" ? (
                 <AddToCalendarButton game={game} variant="compact" />
               ) : null}
             </div>

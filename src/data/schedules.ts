@@ -66,7 +66,8 @@ export const teams: Team[] = [
         homeAway: "home",
         isRegionGame: false,
         venueName: "Payson",
-        status: "scheduled",
+        status: "final",
+        score: "W 20-19",
       },
       {
         id: "v-2",
@@ -81,7 +82,8 @@ export const teams: Team[] = [
         city: "Nephi",
         state: "UT",
         zip: "84648",
-        status: "scheduled",
+        status: "final",
+        score: "L 20-31",
       },
       {
         id: "v-3",
@@ -92,7 +94,8 @@ export const teams: Team[] = [
         homeAway: "home",
         isRegionGame: false,
         venueName: "Payson",
-        status: "scheduled",
+        status: "final",
+        score: "W 46-0",
       },
       {
         id: "v-4",
@@ -211,7 +214,8 @@ export const teams: Team[] = [
         homeAway: "home",
         isRegionGame: false,
         venueName: "Payson",
-        status: "scheduled",
+        status: "final",
+        score: "W 34-25",
       },
       {
         id: "jv-2",
@@ -226,7 +230,8 @@ export const teams: Team[] = [
         city: "Kearns",
         state: "UT",
         zip: "84118",
-        status: "scheduled",
+        status: "final",
+        score: "W 46-6",
       },
       {
         id: "jv-3",
