@@ -37,10 +37,7 @@ export default function CommunityHeroesNightPage() {
           <div aria-hidden className="yard-lines absolute inset-0 opacity-[0.12]" />
 
           <div className="relative mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-            <p className="hero-rise font-[family-name:var(--font-display)] text-xs uppercase tracking-[0.22em] text-[#C8CDD0]">
-              Temporary Event Page
-            </p>
-            <h1 className="hero-rise mt-3 font-[family-name:var(--font-display)] text-4xl uppercase leading-none tracking-tight sm:text-5xl md:text-6xl">
+            <h1 className="hero-rise font-[family-name:var(--font-display)] text-4xl uppercase leading-none tracking-tight sm:text-5xl md:text-6xl">
               Community Heroes Night
             </h1>
             <p
